@@ -7,7 +7,6 @@ const employees = [
         experience: 2,
         email: "srinath@gmail.com",
         phone: "9876543210",
-        location: "Chennai",
         image: "https://randomuser.me/api/portraits/men/1.jpg"
     },
     {
@@ -18,7 +17,6 @@ const employees = [
         experience: 4,
         email: "rahul@gmail.com",
         phone: "9876543211",
-        location: "Bangalore",
         image: "https://randomuser.me/api/portraits/men/2.jpg"
     },
     {
@@ -29,7 +27,6 @@ const employees = [
         experience: 3,
         email: "priya@gmail.com",
         phone: "9876543212",
-        location: "Chennai",
         image: "https://randomuser.me/api/portraits/women/3.jpg"
     },
     {
@@ -40,7 +37,6 @@ const employees = [
         experience: 5,
         email: "arjun@gmail.com",
         phone: "9876543213",
-        location: "Hyderabad",
         image: "https://randomuser.me/api/portraits/men/4.jpg"
     },
     {
@@ -51,7 +47,6 @@ const employees = [
         experience: 2,
         email: "meera@gmail.com",
         phone: "9876543214",
-        location: "Pune",
         image: "https://randomuser.me/api/portraits/women/5.jpg"
     },
     {
@@ -62,42 +57,78 @@ const employees = [
         experience: 6,
         email: "vikram@gmail.com",
         phone: "9876543215",
-        location: "Delhi",
         image: "https://randomuser.me/api/portraits/men/6.jpg"
-    },
-    {
-        id: 107,
-        name: "Ananya Rao",
-        department: "IT",
-        designation: "QA Engineer",
-        experience: 1,
-        email: "ananya@gmail.com",
-        phone: "9876543216",
-        location: "Bangalore",
-        image: "https://randomuser.me/api/portraits/women/7.jpg"
-    },
-    {
-        id: 108,
-        name: "Karthik R",
-        department: "IT",
-        designation: "Backend Developer",
-        experience: 4,
-        email: "karthik@gmail.com",
-        phone: "9876543217",
-        location: "Chennai",
-        image: "https://randomuser.me/api/portraits/men/8.jpg"
     }
 ];
 
-function searching(){
-// var search=document.getElementById("search");
-// console.log(search.value)
-
-// employees.map(value=>console.log(value))
-alert("Hello")
- var search = document.getElementById("search");
-
-    console.log(search);
-
-    console.log(search.value);
+const container = document.getElementById("employeeContainer");
+const search = document.getElementById("search");
+const department = document.getElementById("department");
+const designation = document.getElementById("designation");
+const experience = document.getElementById("experience");
+const searchBtn = document.getElementById("searchBtn");
+const resetBtn = document.getElementById("resetBtn");
+function displayEmployees(employeeList){
+    container.innerHTML = "";
+    employeeList.forEach(function(emp){
+        container.innerHTML += `
+        <article class="employee-card">
+            <img src="${emp.image}" alt="${emp.name}">
+            <h2>${emp.name}</h2>
+            <p><strong>ID :</strong> ${emp.id}</p>
+            <p><strong>Department :</strong> ${emp.department}</p>
+            <p><strong>Designation :</strong> ${emp.designation}</p>
+            <p><strong>Experience :</strong> ${emp.experience} Years</p>
+            <p><strong>Email :</strong> ${emp.email}</p>
+            <p><strong>Phone :</strong> ${emp.phone}</p>
+            <div class="buttons">
+                <button>View</button>
+                <button>Edit</button>
+                <button>Delete</button>
+            </div>
+        </article>`;
+    });
 }
+displayEmployees(employees);
+searchBtn.addEventListener("click", function(){
+    const keyword = search.value.toLowerCase();
+    const result = employees.filter(function(emp){
+        return emp.name.toLowerCase().includes(keyword);
+    });
+    displayEmployees(result);
+});
+department.addEventListener("change", filterEmployees);
+designation.addEventListener("change", filterEmployees);
+experience.addEventListener("change", filterEmployees);
+function filterEmployees(){
+    const dept = department.value;
+    const role = designation.value;
+    const exp = experience.value;
+    const filtered = employees.filter(function(emp){
+        let departmentMatch =dept === "" || emp.department === dept;
+        let designationMatch =role === "" || emp.designation === role;
+        let experienceMatch = true;
+        if(exp === "0-2"){
+            experienceMatch = emp.experience <= 2;
+        }
+        else if(exp === "3-5"){
+            experienceMatch =
+                emp.experience >= 3 &&
+                emp.experience <= 5;
+        }
+        else if(exp === "5+"){
+            experienceMatch = emp.experience > 5;
+        }
+        return departmentMatch &&
+               designationMatch &&
+               experienceMatch;
+    });
+    displayEmployees(filtered);
+}
+resetBtn.addEventListener("click", function(){
+    search.value = "";
+    department.value = "";
+    designation.value = "";
+    experience.value = "";
+    displayEmployees(employees);
+});
